@@ -1,0 +1,4 @@
+{
+  "publisher": "good-code-solutions",
+  "personal-access-token": "${VSCE_PAT}"
+}

@@ -1,0 +1,230 @@
+{
+  "name": "dev-server-manager",
+  "displayName": "Dev Server Manager",
+  "description": "Monitor, access, and control running local development servers from VS Code",
+  "version": "1.0.0",
+  "publisher": "good-code-solutions",
+  "author": {
+    "name": "Good Code Solutions"
+  },
+  "license": "MIT",
+  "homepage": "https://github.com/good-code-solutions/vscode-dev-server-manager#readme",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/good-code-solutions/vscode-dev-server-manager.git"
+  },
+  "bugs": {
+    "url": "https://github.com/good-code-solutions/vscode-dev-server-manager/issues"
+  },
+  "icon": "assets/icon.png",
+  "galleryBanner": {
+    "color": "#1e293b",
+    "theme": "dark"
+  },
+  "keywords": [
+    "development",
+    "server",
+    "localhost",
+    "port",
+    "devserver",
+    "npm",
+    "yarn",
+    "webpack",
+    "vite"
+  ],
+  "engines": {
+    "vscode": "^1.74.0"
+  },
+  "categories": [
+    "Other",
+    "Debuggers"
+  ],
+  "activationEvents": [
+    "onStartupFinished",
+    "onView:devServerManager"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "views": {
+      "explorer": [
+        {
+          "id": "devServerManager",
+          "name": "Dev Server Manager",
+          "when": "workspaceFolderCount > 0"
+        }
+      ]
+    },
+    "viewsWelcome": [
+      {
+        "view": "devServerManager",
+        "contents": "🚀 Start your development servers and they will appear here automatically!\n\n[Open Dev Server Dashboard](command:devServerManager.openDashboard)"
+      }
+    ],
+    "commands": [
+      {
+        "command": "devServerManager.refresh",
+        "title": "🔄 Refresh Server List",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "devServerManager.openServer",
+        "title": "🌐 Open in Browser",
+        "icon": "$(globe)"
+      },
+      {
+        "command": "devServerManager.stopServer",
+        "title": "🛑 Stop Server",
+        "icon": "$(stop-circle)"
+      },
+      {
+        "command": "devServerManager.openSettings",
+        "title": "⚙️ Configure Settings",
+        "icon": "$(settings-gear)"
+      },
+      {
+        "command": "devServerManager.openDashboard",
+        "title": "📊 Open Dashboard",
+        "icon": "$(dashboard)"
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "devServerManager.refresh",
+          "when": "view == devServerManager",
+          "group": "navigation@1"
+        },
+        {
+          "command": "devServerManager.openSettings",
+          "when": "view == devServerManager",
+          "group": "navigation@2"
+        },
+        {
+          "command": "devServerManager.openDashboard",
+          "when": "view == devServerManager",
+          "group": "navigation@3"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "devServerManager.openServer",
+          "when": "view == devServerManager && viewItem == server",
+          "group": "inline"
+        },
+        {
+          "command": "devServerManager.stopServer",
+          "when": "view == devServerManager && viewItem == server",
+          "group": "inline"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Dev Server Manager",
+      "properties": {
+        "devServerManager.commonPorts": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "default": [
+            3000,
+            3001,
+            3002,
+            3003,
+            3004,
+            3005,
+            3006,
+            3007,
+            3008,
+            3009,
+            5173,
+            5174,
+            5175,
+            5176,
+            5177,
+            5178,
+            5179,
+            5180,
+            5181,
+            5182,
+            4200,
+            4201,
+            4202,
+            4203,
+            4204,
+            4205,
+            4206,
+            4207,
+            4208,
+            4209,
+            8000,
+            8001,
+            8002,
+            8003,
+            8004,
+            8005,
+            8006,
+            8007,
+            8008,
+            8009,
+            8080,
+            8081,
+            8082,
+            8083,
+            8084,
+            8085,
+            8086,
+            8087,
+            8088,
+            8089
+          ],
+          "description": "Common ports to check for development servers including next 10 ports from each base (3000, 5173, 4200, 8000, 8080). Users can add custom ports as needed."
+        },
+        "devServerManager.enableFullScan": {
+          "type": "boolean",
+          "default": false,
+          "description": "Enable full port range scanning (slower but more comprehensive). When enabled, scans ports 3000-9999."
+        },
+        "devServerManager.commandPatterns": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [
+            "npm",
+            "yarn",
+            "node",
+            "python",
+            "serve",
+            "webpack",
+            "vite"
+          ],
+          "description": "Command patterns to identify development servers"
+        },
+        "devServerManager.refreshInterval": {
+          "type": "number",
+          "default": 5000,
+          "description": "Auto-refresh interval in milliseconds (5000ms = 5 seconds)"
+        },
+        "devServerManager.scanThrottling": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable smart scan throttling to improve performance"
+        }
+      }
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "package": "vsce package",
+    "publish": "vsce publish"
+  },
+  "devDependencies": {
+    "@types/vscode": "^1.74.0",
+    "@types/node": "16.x",
+    "typescript": "^4.9.4",
+    "@vscode/vsce": "^2.22.0"
+  }
+}
