@@ -71,11 +71,11 @@ export class DashboardProvider implements vscode.WebviewViewProvider {
     private startAutoRefresh(): void {
         const config = vscode.workspace.getConfiguration('devServerManager');
         const interval = config.get('refreshInterval', 5000);
-        
+
         if (this.refreshTimer) {
             clearInterval(this.refreshTimer);
         }
-        
+
         this.refreshTimer = setInterval(() => {
             this.detectServers();
         }, interval);
@@ -386,7 +386,7 @@ export class DashboardProvider implements vscode.WebviewViewProvider {
                                 </div>
                                 <div class="server-type">\${getServerType(server)}</div>
                             </div>
-                            <a href="#" class="server-url" onclick="openServer(\${server.pid})">\${server.url}</a>
+                            <a href="#" class="server-url" onclick="openServer(event, \${server.pid}); return false;">\${server.url}</a>
                             <div class="server-details">
                                 <div class="detail-item">
                                     <span>PID:</span>
@@ -415,7 +415,7 @@ export class DashboardProvider implements vscode.WebviewViewProvider {
                             </div>
                             \` : ''}
                             <div class="server-actions">
-                                <button class="btn" onclick="openServer(\${server.pid})">
+                                <button class="btn" onclick="openServer(null, \${server.pid})">
                                     🌐 Open
                                 </button>
                                 <button class="btn danger" onclick="stopServer(\${server.pid})">
@@ -452,7 +452,11 @@ export class DashboardProvider implements vscode.WebviewViewProvider {
                     vscode.postMessage({ type: 'refresh' });
                 }
 
-                function openServer(pid) {
+                function openServer(event, pid) {
+                    if (event) {
+                        event.preventDefault();
+                        event.stopPropagation();
+                    }
                     vscode.postMessage({ type: 'openServer', pid });
                 }
 

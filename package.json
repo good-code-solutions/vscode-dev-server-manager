@@ -2,7 +2,7 @@
   "name": "dev-server-manager",
   "displayName": "Dev Server Manager",
   "description": "Monitor, access, and control running local development servers from VS Code",
-  "version": "1.0.0",
+  "version": "1.0.2",
   "publisher": "good-code-solutions",
   "author": {
     "name": "Good Code Solutions"

@@ -5,7 +5,7 @@ import { DashboardProvider } from './dashboardProvider';
 export function activate(context: vscode.ExtensionContext) {
     const treeDataProvider = new DevServerTreeProvider();
     let dashboardPanel: vscode.WebviewPanel | undefined;
-    
+
     // Register the tree view
     const treeView = vscode.window.createTreeView('devServerManager', {
         treeDataProvider: treeDataProvider,
@@ -45,7 +45,7 @@ export function activate(context: vscode.ExtensionContext) {
                 'Stop Server',
                 'Cancel'
             );
-            
+
             if (confirmation === 'Stop Server') {
                 treeDataProvider.stopServer(item);
             }
@@ -62,7 +62,7 @@ export function activate(context: vscode.ExtensionContext) {
             dashboardPanel.reveal(vscode.ViewColumn.One);
             return;
         }
-        
+
         // Create new dashboard panel
         dashboardPanel = vscode.window.createWebviewPanel(
             'devServerDashboard',
@@ -73,15 +73,15 @@ export function activate(context: vscode.ExtensionContext) {
                 localResourceRoots: [context.extensionUri]
             }
         );
-        
+
         // Create separate detector for the dashboard
         const dashboardDetector = new (require('./serverDetector').ServerDetector)();
         let currentServers: any[] = [];
-        
+
         // Generate HTML for the dashboard
         const getHtmlForWebview = (webview: vscode.Webview) => {
             const nonce = getNonce();
-            
+
             return `<!DOCTYPE html>
             <html lang="en">
             <head>
@@ -403,9 +403,6 @@ export function activate(context: vscode.ExtensionContext) {
                         \`).join('');
 
                         container.innerHTML = \`<div class="server-grid">\${serverCards}</div>\`;
-                        
-                        // Re-setup event listeners after updating DOM
-                        setupEventListeners();
                     }
 
                     function getServerType(server) {
@@ -441,19 +438,21 @@ export function activate(context: vscode.ExtensionContext) {
                     }
 
                     function setupEventListeners() {
-                        // Setup refresh button
+                        // Setup refresh button (only once)
                         const refreshBtn = document.getElementById('refresh-btn');
                         if (refreshBtn) {
                             refreshBtn.addEventListener('click', refreshServers);
                         }
 
-                        // Setup settings button
+                        // Setup settings button (only once)
                         const settingsBtn = document.getElementById('settings-btn');
                         if (settingsBtn) {
                             settingsBtn.addEventListener('click', openSettings);
                         }
 
-                        // Setup server URL click handling
+                        // Setup server URL click handling using event delegation (only once)
+                        // Event delegation means we add ONE listener to the container
+                        // and it handles clicks on all server URLs, even after DOM updates
                         const container = document.getElementById('server-container');
                         if (container) {
                             container.addEventListener('click', function(event) {
@@ -480,14 +479,14 @@ export function activate(context: vscode.ExtensionContext) {
                         }
                     }
 
-                    // Initial setup
+                    // Initial setup - only called ONCE when page loads
                     setupEventListeners();
                     refreshServers();
                 </script>
             </body>
             </html>`;
         };
-        
+
         function getNonce() {
             let text = '';
             const possible = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
@@ -496,13 +495,13 @@ export function activate(context: vscode.ExtensionContext) {
             }
             return text;
         }
-        
+
         dashboardPanel.webview.html = getHtmlForWebview(dashboardPanel.webview);
-        
+
         // Handle webview messages
         dashboardPanel.webview.onDidReceiveMessage(async message => {
             console.log('Dashboard received message:', message);
-            
+
             switch (message.type) {
                 case 'refresh':
                     currentServers = await dashboardDetector.detectServers();
@@ -513,7 +512,7 @@ export function activate(context: vscode.ExtensionContext) {
                     });
                     treeDataProvider.refresh();
                     break;
-                    
+
                 case 'openServer':
                     const server = currentServers.find((s: any) => s.pid === message.pid);
                     if (server && server.url) {
@@ -527,13 +526,13 @@ export function activate(context: vscode.ExtensionContext) {
                         vscode.window.showErrorMessage('❌ Server not found or URL unavailable');
                     }
                     break;
-                    
+
                 case 'openSettings':
                     vscode.commands.executeCommand('workbench.action.openSettings', 'devServerManager');
                     break;
             }
         });
-        
+
         // Update servers periodically
         const updateServers = async () => {
             try {
@@ -547,11 +546,11 @@ export function activate(context: vscode.ExtensionContext) {
                 console.error('Error updating servers:', error);
             }
         };
-        
+
         // Initial load
         updateServers();
         const updateInterval = setInterval(updateServers, 5000);
-        
+
         dashboardPanel.onDidDispose(() => {
             clearInterval(updateInterval);
             dashboardPanel = undefined; // Reset the reference
